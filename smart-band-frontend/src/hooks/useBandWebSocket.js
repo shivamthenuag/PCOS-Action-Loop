@@ -26,7 +26,7 @@ function buildCueForPhase(phase, formScore, isAdapted) {
   if (isAdapted) {
     if (phase === 'REST') return 'Breathe deeply — gentle pelvic release';
     if (phase === 'HOLD') return 'Soft hold — zero pain, zero strain';
-    return 'Smooth 2-minute stretch cadence';
+    return 'Smooth low-intensity stretch cadence';
   }
   if (formScore < 76) return 'Slow eccentric return — stabilize core';
   if (phase === 'CONCENTRIC') return 'Steady pull — engage pelvic floor';
@@ -35,16 +35,11 @@ function buildCueForPhase(phase, formScore, isAdapted) {
   return 'Ready for next rep — exhale on pull';
 }
 
-/**
- * Unified WebSocket + Mock Simulator telemetry hook.
- * Switching between 'live' and 'simulator' preserves UI state while proving
- * technical resilience and adhering to the exact same JSON data contract.
- */
 export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } = {}) {
-  const [mode, setMode] = useState('simulator'); // 'live' | 'simulator'
-  const [wsStatus, setWsStatus] = useState('simulated'); // 'connecting' | 'connected' | 'disconnected' | 'simulated'
+  const [mode, setMode] = useState('simulator');
+  const [wsStatus, setWsStatus] = useState('simulated');
   const [isStreaming, setIsStreaming] = useState(true);
-  const [resistancePreset, setResistancePreset] = useState('medium'); // 'light' | 'medium' | 'heavy'
+  const [resistancePreset, setResistancePreset] = useState('medium');
   const [simulateFormDip, setSimulateFormDip] = useState(false);
 
   const [telemetry, setTelemetry] = useState({
@@ -102,7 +97,6 @@ export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } =
     });
   }, []);
 
-  // Live Hardware WebSocket connection handler
   useEffect(() => {
     if (mode !== 'live') {
       if (wsRef.current) {
@@ -119,9 +113,7 @@ export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } =
       socket = new WebSocket(DEFAULT_WS_URL);
       wsRef.current = socket;
 
-      socket.onopen = () => {
-        setWsStatus('connected');
-      };
+      socket.onopen = () => setWsStatus('connected');
 
       socket.onmessage = (event) => {
         if (!isStreaming) return;
@@ -145,14 +137,11 @@ export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } =
             sample_rate_hz: Number(parsed.sample_rate_hz ?? 25),
           });
         } catch {
-          // Ignore malformed frame safely
+          // Ignore malformed packet
         }
       };
 
-      socket.onerror = () => {
-        setWsStatus('disconnected');
-      };
-
+      socket.onerror = () => setWsStatus('disconnected');
       socket.onclose = () => {
         setWsStatus((prev) => (prev === 'simulated' ? 'simulated' : 'disconnected'));
       };
@@ -165,11 +154,10 @@ export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } =
     };
   }, [mode, isStreaming, appendTelemetry, getTargetBand, targetReps]);
 
-  // Mock Simulator 25Hz physiological force-curve generator
   useEffect(() => {
     if (mode !== 'simulator' || !isStreaming) return;
 
-    const intervalMs = 40; // 25 Hz
+    const intervalMs = 40;
     const timer = setInterval(() => {
       simTickRef.current += 1;
       const cycleLen = isAdaptedRoutine ? 95 : 85;
@@ -196,7 +184,6 @@ export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } =
         normalized = 0.96 - speedCurve * 0.9;
       }
 
-      // Increment rep count cleanly on transition from ECCENTRIC -> REST
       if (lastPhaseRef.current === 'ECCENTRIC' && phase === 'REST') {
         repCountRef.current = repCountRef.current >= targetReps ? 1 : repCountRef.current + 1;
       }
@@ -231,7 +218,7 @@ export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } =
 
   const triggerManualRep = useCallback(() => {
     repCountRef.current = repCountRef.current >= targetReps ? 1 : repCountRef.current + 1;
-    simTickRef.current = 24; // Jump right into concentric pull
+    simTickRef.current = 24;
   }, [targetReps]);
 
   const resetSession = useCallback(() => {
