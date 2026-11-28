@@ -1,8 +1,10 @@
+import json
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "pcos_actionloop.db"
+PERSONAS_PATH = Path(__file__).parent / "datasets" / "demo_personas.json"
 
 
 def get_connection() -> sqlite3.Connection:
@@ -20,7 +22,7 @@ def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition
 
 
 def init_db() -> None:
-    """Create tables, migrate new columns if needed, and seed 14-day demo data."""
+    """Create tables, migrate columns if needed, and seed personas from datasets/demo_personas.json."""
     with get_connection() as conn:
         conn.executescript(
             """
@@ -82,93 +84,107 @@ def init_db() -> None:
             """
         )
 
-        # Safe migrations if pcos_actionloop.db already existed from Step 3
         _ensure_column(conn, "users", "base_target_reps", "INTEGER NOT NULL DEFAULT 12")
         _ensure_column(conn, "users", "base_duration_min", "INTEGER NOT NULL DEFAULT 10")
         _ensure_column(conn, "daily_actions", "completed_at", "TEXT")
         _ensure_column(conn, "band_sessions", "left_force", "REAL")
         _ensure_column(conn, "band_sessions", "right_force", "REAL")
 
-        # Seed rich 10-day demo data if only 0-5 actions exist (first run or fresh DB)
-        action_count = conn.execute(
-            "SELECT COUNT(*) FROM daily_actions WHERE user_id = ?", ("demo-user",)
-        ).fetchone()[0]
+        # Seed all 3 judge-ready personas from JSON dataset if not yet loaded
+        has_all_personas = conn.execute(
+            "SELECT id FROM users WHERE id = ?", ("fatigue-user",)
+        ).fetchone()
 
-        if action_count <= 5:
-            # Reset demo-user cleanly for rich 10-day weekly comparison demo
-            for table in ("cycle_logs", "barrier_logs", "band_sessions", "daily_actions"):
-                conn.execute(f"DELETE FROM {table} WHERE user_id = ?", ("demo-user",))
-            conn.execute("DELETE FROM users WHERE id = ?", ("demo-user",))
-
+        if not has_all_personas and PERSONAS_PATH.exists():
+            data = json.loads(PERSONAS_PATH.read_text(encoding="utf-8"))
             now = datetime.now()
-            conn.execute(
-                """
-                INSERT INTO users (id, name, goal, consent_given, base_target_reps, base_duration_min, created_at)
-                VALUES (?, ?, ?, 1, 12, 10, ?)
-                """,
-                ("demo-user", "Ananya", "Build steady strength 3x a week without burnout", (now - timedelta(days=10)).isoformat()),
-            )
 
-            # 10 days of actions (last week vs this week) completed mostly around 19:00
-            seed_actions = [
-                (9, "10-min Resistance Band Rows", 12, 10, "standard", None, 1, 1, 19),
-                (8, "10-min Banded Squats & Pulls", 12, 10, "standard", None, 1, 1, 19),
-                (7, "2-min Desk Mobility Reset", 6, 2, "adapted", "No Time", 1, 0, 20),
-                (6, "10-min Resistance Band Rows", 12, 10, "standard", None, 0, 0, None),
-                (5, "10-min Upper Body Band Pulls", 12, 10, "standard", None, 1, 1, 19),
-                (4, "2-min Seated Breathing & Gentle Stretch", 5, 2, "adapted", "Extreme Fatigue", 1, 0, 18),
-                (3, "10-min Banded Squats & Pulls", 12, 10, "standard", None, 1, 1, 19),
-                (2, "2-min Desk Mobility Reset", 6, 2, "adapted", "No Time", 1, 0, 19),
-                (1, "10-min Resistance Band Rows", 12, 10, "standard", None, 1, 1, 19),
-                (0, "10-min Resistance Band Rows", 12, 10, "standard", None, 0, 0, None),
-            ]
-            for days_ago, title, reps, dur, intensity, barrier, comp, ver, hr in seed_actions:
-                dt = now - timedelta(days=days_ago)
-                comp_at = dt.replace(hour=hr, minute=15).isoformat() if comp and hr is not None else None
+            for p in data.get("personas", []):
+                uid = p["id"]
+                for table in ("cycle_logs", "barrier_logs", "band_sessions", "daily_actions"):
+                    conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
+                conn.execute("DELETE FROM users WHERE id = ?", (uid,))
+
                 conn.execute(
                     """
-                    INSERT INTO daily_actions
-                    (user_id, action_date, title, target_reps, duration_min, intensity, barrier, completed, verified_by_band, completed_at)
-                    VALUES ('demo-user', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO users (id, name, goal, consent_given, base_target_reps, base_duration_min, created_at)
+                    VALUES (?, ?, ?, 1, ?, ?, ?)
                     """,
-                    (dt.strftime("%Y-%m-%d"), title, reps, dur, intensity, barrier, comp, ver, comp_at),
+                    (
+                        uid,
+                        p["name"],
+                        p["goal"],
+                        p["base_target_reps"],
+                        p["base_duration_min"],
+                        (now - timedelta(days=10)).isoformat(),
+                    ),
                 )
 
-            # Sessions showing +8% force improvement this week vs last week
-            seed_sessions = [
-                ("sess_w1_01", "demo-user", "live_band", 12, 16.5, 15.8, 17.2, 42, 92.0, (now - timedelta(days=9)).isoformat()),
-                ("sess_w1_02", "demo-user", "live_band", 12, 16.8, 16.0, 17.6, 40, 93.5, (now - timedelta(days=8)).isoformat()),
-                ("sess_w2_01", "demo-user", "live_band", 12, 17.8, 17.1, 18.5, 38, 95.0, (now - timedelta(days=5)).isoformat()),
-                ("sess_w2_02", "demo-user", "simulator", 12, 18.1, 17.6, 18.6, 36, 96.0, (now - timedelta(days=3)).isoformat()),
-                ("sess_w2_03", "demo-user", "live_band", 13, 18.4, 17.8, 19.0, 39, 97.0, (now - timedelta(days=1)).isoformat()),
-            ]
-            conn.executemany(
-                """
-                INSERT INTO band_sessions
-                (session_id, user_id, mode, reps, avg_force, left_force, right_force, duration, accuracy_pct, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                seed_sessions,
-            )
+                for act in p.get("actions", []):
+                    dt = now - timedelta(days=act["days_ago"])
+                    comp_at = (
+                        dt.replace(hour=act["hour"], minute=15).isoformat()
+                        if act["completed"] and act["hour"] is not None
+                        else None
+                    )
+                    conn.execute(
+                        """
+                        INSERT INTO daily_actions
+                        (user_id, action_date, title, target_reps, duration_min, intensity, barrier, completed, verified_by_band, completed_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            uid,
+                            dt.strftime("%Y-%m-%d"),
+                            act["title"],
+                            act["target_reps"],
+                            act["duration_min"],
+                            act["intensity"],
+                            act["barrier"],
+                            act["completed"],
+                            act["verified_by_band"],
+                            comp_at,
+                        ),
+                    )
 
-            seed_barriers = [
-                ("demo-user", "No Time", "2-min Desk Mobility Reset", (now - timedelta(days=7)).isoformat()),
-                ("demo-user", "Extreme Fatigue", "2-min Seated Breathing & Gentle Stretch", (now - timedelta(days=4)).isoformat()),
-                ("demo-user", "No Time", "2-min Desk Mobility Reset", (now - timedelta(days=2)).isoformat()),
-            ]
-            conn.executemany(
-                "INSERT INTO barrier_logs (user_id, barrier, adapted_action, created_at) VALUES (?, ?, ?, ?)",
-                seed_barriers,
-            )
+                for sess in p.get("sessions", []):
+                    dt = now - timedelta(days=sess["days_ago"])
+                    conn.execute(
+                        """
+                        INSERT INTO band_sessions
+                        (session_id, user_id, mode, reps, avg_force, left_force, right_force, duration, accuracy_pct, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            sess["session_id"],
+                            uid,
+                            sess["mode"],
+                            sess["reps"],
+                            sess["avg_force"],
+                            sess.get("left_force"),
+                            sess.get("right_force"),
+                            sess["duration"],
+                            sess["accuracy_pct"],
+                            dt.isoformat(),
+                        ),
+                    )
 
-            seed_cycles = [
-                ("demo-user", "menstrual", 4, 3, 2, "Lower back cramps, preferred light stretch", (now - timedelta(days=4)).isoformat()),
-                ("demo-user", "follicular", 2, 1, 4, "Energy returning nicely", (now - timedelta(days=1)).isoformat()),
-            ]
-            conn.executemany(
-                "INSERT INTO cycle_logs (user_id, cycle_phase, fatigue, pain, mood, notes, logged_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                seed_cycles,
-            )
+                for bar in p.get("barriers", []):
+                    dt = now - timedelta(days=bar["days_ago"])
+                    conn.execute(
+                        "INSERT INTO barrier_logs (user_id, barrier, adapted_action, created_at) VALUES (?, ?, ?, ?)",
+                        (uid, bar["barrier"], bar["adapted_action"], dt.isoformat()),
+                    )
+
+                for cyc in p.get("cycles", []):
+                    dt = now - timedelta(days=cyc["days_ago"])
+                    conn.execute(
+                        """
+                        INSERT INTO cycle_logs (user_id, cycle_phase, fatigue, pain, mood, notes, logged_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (uid, cyc["cycle_phase"], cyc["fatigue"], cyc["pain"], cyc["mood"], cyc.get("notes"), dt.isoformat()),
+                    )
 
 
 def delete_user_data(user_id: str) -> None:

@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "purpose": "Non-diagnostic PCOS movement & barrier-adaptation dataset for Smart Resistance-Band Coach",
+    "safety_note": "Supports habit consistency and symptom-aware pacing; does not diagnose or treat PCOS."
+  },
+  "band_benchmarks": {
+    "light_band_newton_range": [8.0, 15.0],
+    "medium_band_newton_range": [15.0, 24.0],
+    "ideal_rep_seconds_range": [2.0, 5.5],
+    "asymmetry_alert_percent": 7.5
+  },
+  "barrier_routines": {
+    "extreme fatigue": {
+      "label": "Extreme Fatigue",
+      "title": "2-min Seated Breathing & Gentle Stretch",
+      "duration_min": 2,
+      "target_reps": 5,
+      "band_required": false,
+      "expected_force_n": 6.0,
+      "message": "Low energy happens. A 2-minute seated reset keeps your loop alive without draining you."
+    },
+    "pelvic pain": {
+      "label": "Pelvic Pain",
+      "title": "2-min Pelvic Floor Release & Warm Rest",
+      "duration_min": 2,
+      "target_reps": 4,
+      "band_required": false,
+      "expected_force_n": 4.0,
+      "message": "Comfort comes first. Switching to gentle relief—zero penalty to your progress."
+    },
+    "no time": {
+      "label": "No Time",
+      "title": "2-min Desk Mobility Reset",
+      "duration_min": 2,
+      "target_reps": 6,
+      "band_required": false,
+      "expected_force_n": 8.0,
+      "message": "Busy day? Two mindful minutes still protect your daily consistency."
+    },
+    "stress": {
+      "label": "Stress",
+      "title": "2-min Slow Exhale & Shoulder Drop",
+      "duration_min": 2,
+      "target_reps": 5,
+      "band_required": true,
+      "expected_force_n": 9.0,
+      "message": "High stress takes a toll. Let's calm your nervous system with slow breathing."
+    },
+    "no equipment": {
+      "label": "No Equipment",
+      "title": "3-min Bodyweight Wall Push & Calf Raises",
+      "duration_min": 3,
+      "target_reps": 8,
+      "band_required": false,
+      "expected_force_n": 0.0,
+      "message": "No band nearby? Bodyweight micro-movement keeps the habit intact."
+    }
+  },
+  "cycle_phase_plans": {
+    "menstrual": {
+      "recommended_mode": "recovery",
+      "title": "3-min Pelvic Relief & Gentle Band Mobility",
+      "target_reps": 6,
+      "duration_min": 3,
+      "intensity": "cycle_light",
+      "target_force_n": 10.0
+    },
+    "follicular": {
+      "recommended_mode": "strength_window",
+      "title": "12-min Progressive Resistance Band Flow",
+      "target_reps": 14,
+      "duration_min": 12,
+      "intensity": "cycle_boost",
+      "target_force_n": 19.0
+    },
+    "ovulatory": {
+      "recommended_mode": "strength_window",
+      "title": "12-min Upper + Lower Band Circuit",
+      "target_reps": 14,
+      "duration_min": 12,
+      "intensity": "cycle_boost",
+      "target_force_n": 20.0
+    },
+    "luteal": {
+      "recommended_mode": "steady",
+      "title": "8-min Controlled Tempo Band Routine",
+      "target_reps": 10,
+      "duration_min": 8,
+      "intensity": "standard",
+      "target_force_n": 15.0
+    },
+    "irregular": {
+      "recommended_mode": "steady",
+      "title": "8-min Gentle Tempo Band Check-in",
+      "target_reps": 10,
+      "duration_min": 8,
+      "intensity": "standard",
+      "target_force_n": 14.0
+    }
+  }
+}

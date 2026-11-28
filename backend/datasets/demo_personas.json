@@ -1,0 +1,86 @@
+{
+  "personas": [
+    {
+      "id": "demo-user",
+      "name": "Ananya",
+      "goal": "Build steady strength 3x a week without burnout",
+      "base_target_reps": 12,
+      "base_duration_min": 10,
+      "actions": [
+        {"days_ago": 9, "title": "10-min Resistance Band Rows", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 19},
+        {"days_ago": 8, "title": "10-min Banded Squats & Pulls", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 19},
+        {"days_ago": 7, "title": "2-min Desk Mobility Reset", "target_reps": 6, "duration_min": 2, "intensity": "adapted", "barrier": "No Time", "completed": 1, "verified_by_band": 0, "hour": 20},
+        {"days_ago": 6, "title": "10-min Resistance Band Rows", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 0, "verified_by_band": 0, "hour": null},
+        {"days_ago": 5, "title": "10-min Upper Body Band Pulls", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 19},
+        {"days_ago": 4, "title": "2-min Seated Breathing & Gentle Stretch", "target_reps": 5, "duration_min": 2, "intensity": "adapted", "barrier": "Extreme Fatigue", "completed": 1, "verified_by_band": 0, "hour": 18},
+        {"days_ago": 3, "title": "10-min Banded Squats & Pulls", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 19},
+        {"days_ago": 2, "title": "2-min Desk Mobility Reset", "target_reps": 6, "duration_min": 2, "intensity": "adapted", "barrier": "No Time", "completed": 1, "verified_by_band": 0, "hour": 19},
+        {"days_ago": 1, "title": "10-min Resistance Band Rows", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 19},
+        {"days_ago": 0, "title": "10-min Resistance Band Rows", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 0, "verified_by_band": 0, "hour": null}
+      ],
+      "sessions": [
+        {"days_ago": 9, "session_id": "sess_w1_01", "mode": "live_band", "reps": 12, "avg_force": 16.5, "left_force": 15.8, "right_force": 17.2, "duration": 42, "accuracy_pct": 92.0},
+        {"days_ago": 8, "session_id": "sess_w1_02", "mode": "live_band", "reps": 12, "avg_force": 16.8, "left_force": 16.0, "right_force": 17.6, "duration": 40, "accuracy_pct": 93.5},
+        {"days_ago": 5, "session_id": "sess_w2_01", "mode": "live_band", "reps": 12, "avg_force": 17.8, "left_force": 17.1, "right_force": 18.5, "duration": 38, "accuracy_pct": 95.0},
+        {"days_ago": 3, "session_id": "sess_w2_02", "mode": "simulator", "reps": 12, "avg_force": 18.1, "left_force": 17.6, "right_force": 18.6, "duration": 36, "accuracy_pct": 96.0},
+        {"days_ago": 1, "session_id": "sess_w2_03", "mode": "live_band", "reps": 13, "avg_force": 18.4, "left_force": 17.8, "right_force": 19.0, "duration": 39, "accuracy_pct": 97.0}
+      ],
+      "barriers": [
+        {"days_ago": 7, "barrier": "No Time", "adapted_action": "2-min Desk Mobility Reset"},
+        {"days_ago": 4, "barrier": "Extreme Fatigue", "adapted_action": "2-min Seated Breathing & Gentle Stretch"},
+        {"days_ago": 2, "barrier": "No Time", "adapted_action": "2-min Desk Mobility Reset"}
+      ],
+      "cycles": [
+        {"days_ago": 4, "cycle_phase": "menstrual", "fatigue": 4, "pain": 3, "mood": 2, "notes": "Lower back cramps, preferred light stretch"},
+        {"days_ago": 1, "cycle_phase": "follicular", "fatigue": 2, "pain": 1, "mood": 4, "notes": "Energy returning nicely"}
+      ]
+    },
+    {
+      "id": "fatigue-user",
+      "name": "Meera",
+      "goal": "Stay gently active during high-fatigue flare-ups",
+      "base_target_reps": 12,
+      "base_duration_min": 10,
+      "actions": [
+        {"days_ago": 4, "title": "2-min Seated Breathing & Gentle Stretch", "target_reps": 5, "duration_min": 2, "intensity": "adapted", "barrier": "Extreme Fatigue", "completed": 1, "verified_by_band": 0, "hour": 21},
+        {"days_ago": 3, "title": "2-min Seated Breathing & Gentle Stretch", "target_reps": 5, "duration_min": 2, "intensity": "adapted", "barrier": "Extreme Fatigue", "completed": 1, "verified_by_band": 0, "hour": 21},
+        {"days_ago": 1, "title": "2-min Seated Breathing & Gentle Stretch", "target_reps": 5, "duration_min": 2, "intensity": "adapted", "barrier": "Extreme Fatigue", "completed": 1, "verified_by_band": 0, "hour": 21},
+        {"days_ago": 0, "title": "3-min Pelvic Relief & Gentle Band Mobility", "target_reps": 6, "duration_min": 3, "intensity": "cycle_light", "barrier": null, "completed": 0, "verified_by_band": 0, "hour": null}
+      ],
+      "sessions": [
+        {"days_ago": 2, "session_id": "sess_fat_01", "mode": "simulator", "reps": 6, "avg_force": 10.2, "left_force": 9.8, "right_force": 10.6, "duration": 24, "accuracy_pct": 91.0}
+      ],
+      "barriers": [
+        {"days_ago": 4, "barrier": "Extreme Fatigue", "adapted_action": "2-min Seated Breathing & Gentle Stretch"},
+        {"days_ago": 3, "barrier": "Extreme Fatigue", "adapted_action": "2-min Seated Breathing & Gentle Stretch"},
+        {"days_ago": 1, "barrier": "Extreme Fatigue", "adapted_action": "2-min Seated Breathing & Gentle Stretch"}
+      ],
+      "cycles": [
+        {"days_ago": 0, "cycle_phase": "menstrual", "fatigue": 5, "pain": 4, "mood": 2, "notes": "Heavy fatigue week"}
+      ]
+    },
+    {
+      "id": "streak-user",
+      "name": "Riya",
+      "goal": "Progress resistance band strength safely",
+      "base_target_reps": 12,
+      "base_duration_min": 10,
+      "actions": [
+        {"days_ago": 5, "title": "10-min Resistance Band Rows", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 8},
+        {"days_ago": 4, "title": "10-min Banded Squats & Pulls", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 8},
+        {"days_ago": 3, "title": "10-min Resistance Band Rows", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 8},
+        {"days_ago": 2, "title": "10-min Banded Squats & Pulls", "target_reps": 12, "duration_min": 10, "intensity": "standard", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 8},
+        {"days_ago": 1, "title": "12-min Progressive Resistance Band Flow", "target_reps": 14, "duration_min": 12, "intensity": "cycle_boost", "barrier": null, "completed": 1, "verified_by_band": 1, "hour": 8},
+        {"days_ago": 0, "title": "12-min Progressive Resistance Band Flow", "target_reps": 14, "duration_min": 12, "intensity": "cycle_boost", "barrier": null, "completed": 0, "verified_by_band": 0, "hour": null}
+      ],
+      "sessions": [
+        {"days_ago": 5, "session_id": "sess_str_01", "mode": "live_band", "reps": 12, "avg_force": 17.5, "left_force": 17.2, "right_force": 17.8, "duration": 36, "accuracy_pct": 96.0},
+        {"days_ago": 1, "session_id": "sess_str_02", "mode": "live_band", "reps": 14, "avg_force": 19.6, "left_force": 19.3, "right_force": 19.9, "duration": 42, "accuracy_pct": 98.0}
+      ],
+      "barriers": [],
+      "cycles": [
+        {"days_ago": 1, "cycle_phase": "follicular", "fatigue": 1, "pain": 1, "mood": 5, "notes": "Feeling energized"}
+      ]
+    }
+  ]
+}
