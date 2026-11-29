@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const DEFAULT_WS_URL =
-  import.meta.env.VITE_WS_URL ||
-  `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws/telemetry`;
+    import.meta.env.VITE_WS_URL ||
+    `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws/live/demo-user?mode=live_band`;
 
 const MAX_HISTORY_POINTS = 140;
 
@@ -35,6 +35,9 @@ function buildCueForPhase(phase, formScore, isAdapted) {
   return 'Ready for next rep — exhale on pull';
 }
 
+/**
+ * Unified WebSocket + Mock Simulator telemetry hook.
+ */
 export function useBandWebSocket({ isAdaptedRoutine = false, targetReps = 12 } = {}) {
   const [mode, setMode] = useState('simulator');
   const [wsStatus, setWsStatus] = useState('simulated');
